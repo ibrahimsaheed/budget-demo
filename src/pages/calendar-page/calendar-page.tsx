@@ -1,0 +1,250 @@
+import { useState } from "react";
+import {
+  Button,
+  Divider,
+  Group,
+  Modal,
+  Stack,
+  Text,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { DatePicker } from "@mantine/dates";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPencil, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { useNavigate } from "react-router-dom";
+import { PageLayout } from "../../components/ui/page-layout";
+import { PageHeader } from "../../components/ui/page-header";
+import { ContentCard } from "../../components/ui/content-card";
+import { EmptyState } from "../../components/ui/empty-state";
+import { colors } from "../../styles/design-tokens";
+import { useDemoData } from "../../hooks/useDemoData";
+import { type DemoTransaction } from "../../services/storageService";
+import { routes } from "../../routes";
+
+const formatCalendarDateKey = (date: Date): string =>
+  date.toLocaleDateString("en-CA");
+
+const formatDisplayDate = (date: Date): string =>
+  date.toLocaleDateString(undefined, {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+const formatAmount = (amount: number): string => {
+  const formatted = `$${Math.abs(amount).toFixed(2)}`;
+  return amount >= 0 ? `+${formatted}` : `-${formatted}`;
+};
+
+const getAmountColor = (amount: number): string =>
+  amount >= 0 ? "teal" : "red";
+
+type TransactionDayOverviewProps = {
+  transaction: DemoTransaction;
+  paymentTypeName: string;
+  budgetName: string;
+  onEdit: (id: number) => void;
+};
+
+const TransactionDayOverview = ({
+  transaction,
+  paymentTypeName,
+  budgetName,
+  onEdit,
+}: TransactionDayOverviewProps) => {
+  const description = transaction.description?.trim();
+
+  return (
+    <Stack gap="sm">
+      <Group justify="space-between" align="flex-start" wrap="nowrap">
+        <Text fw={600} size="sm" style={{ flex: 1 }}>
+          {transaction.name}
+        </Text>
+        <Text fw={700} size="sm" c={getAmountColor(transaction.amount)}>
+          {formatAmount(transaction.amount)}
+        </Text>
+      </Group>
+
+      <Stack gap={4}>
+        <Text size="sm" c="dimmed">
+          Payment type: {paymentTypeName}
+        </Text>
+        <Text size="sm" c="dimmed">
+          Budget: {budgetName}
+        </Text>
+        {description ? (
+          <Text size="sm" c="dimmed">
+            Description: {description}
+          </Text>
+        ) : null}
+      </Stack>
+
+      <Group justify="flex-end">
+        <Button
+          size="xs"
+          variant="light"
+          leftSection={<FontAwesomeIcon icon={faPencil} />}
+          styles={{
+            root: {
+              backgroundColor: colors.cardLight,
+              color: colors.text,
+              "&:hover": {
+                backgroundColor: colors.cardDark,
+                color: colors.white,
+              },
+            },
+          }}
+          onClick={() => onEdit(transaction.id)}
+        >
+          Edit
+        </Button>
+      </Group>
+    </Stack>
+  );
+};
+
+export const CalendarListing = () => {
+  const {
+    transactions,
+    getPaymentTypeName,
+    getBudgetName,
+  } = useDemoData();
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedTransactions, setSelectedTransactions] = useState<
+    DemoTransaction[]
+  >([]);
+  const [opened, { open, close }] = useDisclosure(false);
+  const navigate = useNavigate();
+
+  const handleDateChange = (date: Date | null): void => {
+    if (!date) return;
+
+    const formattedDate = formatCalendarDateKey(date);
+    const matchedTransactions = transactions.filter(
+      (transaction) =>
+        formatCalendarDateKey(new Date(transaction.date)) === formattedDate
+    );
+
+    setSelectedDate(date);
+    setSelectedTransactions(matchedTransactions);
+    open();
+  };
+
+  const handleClose = (): void => {
+    close();
+  };
+
+  const handleEdit = (id: number): void => {
+    close();
+    navigate(routes.transactionUpdate.replace(":id", id.toString()));
+  };
+
+  const handleAddTransaction = (): void => {
+    if (!selectedDate) return;
+
+    close();
+    navigate(
+      `${routes.transactionCreate}?date=${formatCalendarDateKey(selectedDate)}`
+    );
+  };
+
+  const transactionDates = new Set(
+    transactions.map((transaction) =>
+      formatCalendarDateKey(new Date(transaction.date))
+    )
+  );
+
+  return (
+    <PageLayout size="sm">
+      <PageHeader title="Calendar" subtitle="Browse transactions by date" />
+
+      <ContentCard>
+        {transactions.length === 0 ? (
+          <EmptyState
+            title="No transactions yet"
+            message="Add transactions to see them highlighted on the calendar."
+          />
+        ) : (
+          <DatePicker
+            onChange={handleDateChange}
+            renderDay={(date) => {
+              const day = date.getDate();
+              const formatted = formatCalendarDateKey(date);
+              const isTransactionDate = transactionDates.has(formatted);
+
+              return (
+                <div
+                  style={{
+                    width: 36,
+                    height: 36,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "50%",
+                    backgroundColor: isTransactionDate
+                      ? colors.cardDark
+                      : undefined,
+                    color: isTransactionDate ? colors.white : colors.text,
+                    fontWeight: isTransactionDate ? 600 : 400,
+                  }}
+                >
+                  {day}
+                </div>
+              );
+            }}
+          />
+        )}
+      </ContentCard>
+
+      <Modal
+        opened={opened}
+        onClose={handleClose}
+        title={
+          selectedDate
+            ? formatDisplayDate(selectedDate)
+            : "Transactions"
+        }
+        centered
+        radius="lg"
+      >
+        {selectedTransactions.length === 0 ? (
+          <Stack gap="md">
+            <Text size="sm" c="dimmed">
+              No transactions on this date.
+            </Text>
+            <Button
+              leftSection={<FontAwesomeIcon icon={faPlus} />}
+              styles={{
+                root: {
+                  backgroundColor: colors.text,
+                  color: colors.white,
+                  "&:hover": {
+                    backgroundColor: colors.cardDark,
+                  },
+                },
+              }}
+              onClick={handleAddTransaction}
+            >
+              Add transaction
+            </Button>
+          </Stack>
+        ) : (
+          <Stack gap="md">
+            {selectedTransactions.map((transaction, index) => (
+              <Stack key={transaction.id} gap="md">
+                {index > 0 ? <Divider /> : null}
+                <TransactionDayOverview
+                  transaction={transaction}
+                  paymentTypeName={getPaymentTypeName(transaction.paymentTypeId)}
+                  budgetName={getBudgetName(transaction.budgetId)}
+                  onEdit={handleEdit}
+                />
+              </Stack>
+            ))}
+          </Stack>
+        )}
+      </Modal>
+    </PageLayout>
+  );
+};
