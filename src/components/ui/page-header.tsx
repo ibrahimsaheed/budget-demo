@@ -51,5 +51,9 @@ const useStyles = createStyles(() => ({
   },
   action: {
     flexShrink: 0,
+    width: "100%",
+    [`@media (min-width: 36em)`]: {
+      width: "auto",
+    },
   },
 }));

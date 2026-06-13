@@ -106,6 +106,7 @@ export function DemoSettingsPage(): ReactElement {
           <Stack gap="sm">
             <Button
               variant="light"
+              fullWidth
               onClick={handleLoadSampleData}
               styles={{
                 root: {
@@ -113,6 +114,7 @@ export function DemoSettingsPage(): ReactElement {
                   color: colors.text,
                   borderRadius: layout.cardRadius,
                   fontWeight: 600,
+                  minHeight: 44,
                   "&:hover": {
                     backgroundColor: colors.cardDark,
                     color: colors.white,
@@ -125,6 +127,7 @@ export function DemoSettingsPage(): ReactElement {
 
             <Button
               variant="light"
+              fullWidth
               onClick={handleExport}
               styles={{
                 root: {
@@ -132,6 +135,7 @@ export function DemoSettingsPage(): ReactElement {
                   color: colors.text,
                   borderRadius: layout.cardRadius,
                   fontWeight: 600,
+                  minHeight: 44,
                   "&:hover": {
                     backgroundColor: colors.cardDark,
                     color: colors.white,
@@ -145,11 +149,13 @@ export function DemoSettingsPage(): ReactElement {
             <Button
               color="red"
               variant="light"
+              fullWidth
               onClick={handleReset}
               styles={{
                 root: {
                   borderRadius: layout.cardRadius,
                   fontWeight: 600,
+                  minHeight: 44,
                 },
               }}
             >

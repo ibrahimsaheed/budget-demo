@@ -1,5 +1,6 @@
 import { showNotification } from "@mantine/notifications";
 import {
+  Box,
   Button,
   Collapse,
   Group,
@@ -22,7 +23,7 @@ import { routes } from "../../routes";
 import { PageLayout } from "../../components/ui/page-layout";
 import { PageHeader } from "../../components/ui/page-header";
 import { PrimaryButton } from "../../components/ui/form-actions";
-import { AppTable, DataTableCard } from "../../components/ui/data-table";
+import { AppTable, DataTableCard, MobileRecordCard, MobileRecordList } from "../../components/ui/data-table";
 import { ContentCard } from "../../components/ui/content-card";
 import { EmptyState } from "../../components/ui/empty-state";
 import { colors, typography } from "../../styles/design-tokens";
@@ -128,9 +129,9 @@ export const BudgetListing = () => {
                       </Title>
                     </Stack>
 
-                    <Group gap={6}>
+                    <Group gap={6} wrap="wrap">
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="subtle"
                         onClick={() => toggleTransactions(budget.id)}
                         leftSection={
@@ -139,33 +140,34 @@ export const BudgetListing = () => {
                           />
                         }
                         styles={{
-                          root: { color: colors.text },
+                          root: { color: colors.text, minHeight: 44 },
                         }}
                       >
                         Transactions
                       </Button>
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="subtle"
                         onClick={() => handleEdit(budget.id)}
                         styles={{
-                          root: { color: colors.text },
+                          root: { color: colors.text, minWidth: 44, minHeight: 44 },
                         }}
                       >
                         <FontAwesomeIcon icon={faPencil} />
                       </Button>
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="subtle"
                         color="red"
                         onClick={() => handleDelete(budget.id)}
+                        styles={{ root: { minWidth: 44, minHeight: 44 } }}
                       >
                         <FontAwesomeIcon icon={faTrash} />
                       </Button>
                     </Group>
                   </Group>
 
-                  <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md">
+                  <SimpleGrid cols={{ base: 1, xs: 2, sm: 4 }} spacing="md">
                     <Stack gap={2}>
                       <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
                         Starting amount
@@ -201,13 +203,14 @@ export const BudgetListing = () => {
                           Transactions for this budget
                         </Text>
                         <Button
-                          size="xs"
+                          size="sm"
                           variant="light"
                           onClick={() => viewAllTransactions(budget.id)}
                           styles={{
                             root: {
                               backgroundColor: colors.cardLight,
                               color: colors.text,
+                              minHeight: 44,
                             },
                           }}
                         >
@@ -220,30 +223,58 @@ export const BudgetListing = () => {
                           No user transactions yet for this budget.
                         </Text>
                       ) : (
-                        <AppTable>
-                          <thead>
-                            <tr>
-                              <th>Date</th>
-                              <th>Name</th>
-                              <th>Amount</th>
-                              <th>Payment type</th>
-                            </tr>
-                          </thead>
-                          <tbody>
+                        <>
+                          <MobileRecordList>
                             {budgetTransactions.slice(0, 5).map((transaction) => (
-                              <tr key={transaction.id}>
-                                <td>
-                                  {new Date(transaction.date).toLocaleDateString()}
-                                </td>
-                                <td>{transaction.name}</td>
-                                <td>{transaction.amount}</td>
-                                <td>
-                                  {getPaymentTypeName(transaction.paymentTypeId)}
-                                </td>
-                              </tr>
+                              <MobileRecordCard
+                                key={transaction.id}
+                                fields={[
+                                  {
+                                    label: "Date",
+                                    value: new Date(
+                                      transaction.date
+                                    ).toLocaleDateString(),
+                                  },
+                                  { label: "Name", value: transaction.name },
+                                  { label: "Amount", value: transaction.amount },
+                                  {
+                                    label: "Payment type",
+                                    value: getPaymentTypeName(
+                                      transaction.paymentTypeId
+                                    ),
+                                  },
+                                ]}
+                              />
                             ))}
-                          </tbody>
-                        </AppTable>
+                          </MobileRecordList>
+
+                          <Box visibleFrom="md" style={{ overflowX: "auto" }}>
+                            <AppTable>
+                              <thead>
+                                <tr>
+                                  <th>Date</th>
+                                  <th>Name</th>
+                                  <th>Amount</th>
+                                  <th>Payment type</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {budgetTransactions.slice(0, 5).map((transaction) => (
+                                  <tr key={transaction.id}>
+                                    <td>
+                                      {new Date(transaction.date).toLocaleDateString()}
+                                    </td>
+                                    <td>{transaction.name}</td>
+                                    <td>{transaction.amount}</td>
+                                    <td>
+                                      {getPaymentTypeName(transaction.paymentTypeId)}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </AppTable>
+                          </Box>
+                        </>
                       )}
                     </Stack>
                   </Collapse>

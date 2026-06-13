@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Box,
   Button,
   Divider,
   Group,
@@ -7,11 +8,12 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { DatePicker } from "@mantine/dates";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPencil, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
+import { createStyles } from "@mantine/emotion";
 import { PageLayout } from "../../components/ui/page-layout";
 import { PageHeader } from "../../components/ui/page-header";
 import { ContentCard } from "../../components/ui/content-card";
@@ -82,13 +84,14 @@ const TransactionDayOverview = ({
 
       <Group justify="flex-end">
         <Button
-          size="xs"
+          size="sm"
           variant="light"
           leftSection={<FontAwesomeIcon icon={faPencil} />}
           styles={{
             root: {
               backgroundColor: colors.cardLight,
               color: colors.text,
+              minHeight: 44,
               "&:hover": {
                 backgroundColor: colors.cardDark,
                 color: colors.white,
@@ -116,6 +119,8 @@ export const CalendarListing = () => {
   >([]);
   const [opened, { open, close }] = useDisclosure(false);
   const navigate = useNavigate();
+  const isMobile = useMediaQuery("(max-width: 48em)");
+  const { classes } = useCalendarStyles();
 
   const handleDateChange = (date: Date | null): void => {
     if (!date) return;
@@ -166,34 +171,37 @@ export const CalendarListing = () => {
             message="Add transactions to see them highlighted on the calendar."
           />
         ) : (
-          <DatePicker
-            onChange={handleDateChange}
-            renderDay={(date) => {
-              const day = date.getDate();
-              const formatted = formatCalendarDateKey(date);
-              const isTransactionDate = transactionDates.has(formatted);
+          <Box className={classes.calendarWrapper}>
+            <DatePicker
+              onChange={handleDateChange}
+              size={isMobile ? "sm" : "md"}
+              classNames={{
+                calendarHeader: classes.calendarHeader,
+                monthCell: classes.monthCell,
+                day: classes.day,
+              }}
+              renderDay={(date) => {
+                const day = date.getDate();
+                const formatted = formatCalendarDateKey(date);
+                const isTransactionDate = transactionDates.has(formatted);
 
-              return (
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: "50%",
-                    backgroundColor: isTransactionDate
-                      ? colors.cardDark
-                      : undefined,
-                    color: isTransactionDate ? colors.white : colors.text,
-                    fontWeight: isTransactionDate ? 600 : 400,
-                  }}
-                >
-                  {day}
-                </div>
-              );
-            }}
-          />
+                return (
+                  <div
+                    className={classes.dayCell}
+                    style={{
+                      backgroundColor: isTransactionDate
+                        ? colors.cardDark
+                        : undefined,
+                      color: isTransactionDate ? colors.white : colors.text,
+                      fontWeight: isTransactionDate ? 600 : 400,
+                    }}
+                  >
+                    {day}
+                  </div>
+                );
+              }}
+            />
+          </Box>
         )}
       </ContentCard>
 
@@ -205,8 +213,10 @@ export const CalendarListing = () => {
             ? formatDisplayDate(selectedDate)
             : "Transactions"
         }
-        centered
-        radius="lg"
+        centered={!isMobile}
+        fullScreen={isMobile}
+        radius={isMobile ? 0 : "lg"}
+        padding={isMobile ? "md" : "xl"}
       >
         {selectedTransactions.length === 0 ? (
           <Stack gap="md">
@@ -214,11 +224,13 @@ export const CalendarListing = () => {
               No transactions on this date.
             </Text>
             <Button
+              fullWidth={isMobile}
               leftSection={<FontAwesomeIcon icon={faPlus} />}
               styles={{
                 root: {
                   backgroundColor: colors.text,
                   color: colors.white,
+                  minHeight: 44,
                   "&:hover": {
                     backgroundColor: colors.cardDark,
                   },
@@ -248,3 +260,54 @@ export const CalendarListing = () => {
     </PageLayout>
   );
 };
+
+const useCalendarStyles = createStyles((theme) => ({
+  calendarWrapper: {
+    width: "100%",
+    maxWidth: "100%",
+    overflow: "hidden",
+    "& .mantine-DatePicker-root": {
+      width: "100%",
+    },
+    "& .mantine-DatePicker-calendarHeader": {
+      maxWidth: "100%",
+    },
+    "& .mantine-DatePicker-month": {
+      width: "100%",
+    },
+    "& table": {
+      width: "100%",
+      tableLayout: "fixed",
+    },
+  },
+  calendarHeader: {
+    maxWidth: "100%",
+  },
+  monthCell: {
+    padding: 2,
+    [`@media (max-width: ${theme.breakpoints.sm})`]: {
+      padding: 1,
+    },
+  },
+  day: {
+    width: "100%",
+    height: "auto",
+    aspectRatio: "1",
+    fontSize: theme.fontSizes.sm,
+    [`@media (max-width: ${theme.breakpoints.sm})`]: {
+      fontSize: theme.fontSizes.xs,
+    },
+  },
+  dayCell: {
+    width: "100%",
+    height: "100%",
+    minHeight: 32,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: "50%",
+    [`@media (max-width: ${theme.breakpoints.sm})`]: {
+      minHeight: 28,
+    },
+  },
+}));

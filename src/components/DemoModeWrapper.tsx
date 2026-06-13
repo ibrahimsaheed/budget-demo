@@ -8,6 +8,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { useAuth } from "../authentication/use-auth";
 import {
   DEMO_STORAGE_RESET_EVENT,
@@ -31,6 +32,7 @@ export function DemoModeWrapper({
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [error, setError] = useState("");
+  const isMobile = useMediaQuery("(max-width: 48em)");
 
   useEffect(() => {
     const syncProfile = (): void => {
@@ -112,8 +114,10 @@ export function DemoModeWrapper({
         closeOnClickOutside={false}
         closeOnEscape={false}
         title={`Welcome to ${APP_NAME}`}
-        centered
-        radius="lg"
+        centered={!isMobile}
+        fullScreen={isMobile}
+        radius={isMobile ? 0 : "lg"}
+        padding={isMobile ? "md" : "lg"}
         styles={{
           title: {
             fontWeight: 700,
@@ -151,14 +155,16 @@ export function DemoModeWrapper({
               </Text>
             ) : null}
 
-            <Group justify="flex-end">
+            <Group justify="flex-end" grow={isMobile}>
               <Button
                 type="submit"
+                fullWidth={isMobile}
                 styles={{
                   root: {
                     backgroundColor: colors.text,
                     borderRadius: layout.cardRadius,
                     fontWeight: 600,
+                    minHeight: 44,
                     "&:hover": {
                       backgroundColor: colors.cardDark,
                     },

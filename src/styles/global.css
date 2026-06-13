@@ -24,6 +24,7 @@ body {
 .App {
   background-color: #ffffff;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 a {

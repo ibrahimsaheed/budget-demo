@@ -1,6 +1,12 @@
 import { Button, Flex } from "@mantine/core";
 import { colors } from "../../styles/design-tokens";
 
+const touchTargetStyles = {
+  root: {
+    minHeight: 44,
+  },
+};
+
 type FormActionsProps = {
   submitLabel?: string;
   onCancel: () => void;
@@ -14,13 +20,15 @@ export const FormActions = ({
   loading = false,
   onDark = false,
 }: FormActionsProps) => (
-  <Flex gap="sm" mt="md" wrap="wrap">
+  <Flex gap="sm" mt="md" direction={{ base: "column", sm: "row" }} wrap="wrap">
     <Button
       type="submit"
       loading={loading}
+      w={{ base: "100%", sm: "auto" }}
       styles={{
         root: onDark
           ? {
+              ...touchTargetStyles.root,
               backgroundColor: colors.white,
               color: colors.text,
               "&:hover": {
@@ -28,6 +36,7 @@ export const FormActions = ({
               },
             }
           : {
+              ...touchTargetStyles.root,
               backgroundColor: colors.text,
               color: colors.white,
               "&:hover": {
@@ -42,9 +51,11 @@ export const FormActions = ({
       type="button"
       variant="outline"
       onClick={onCancel}
+      w={{ base: "100%", sm: "auto" }}
       styles={{
         root: onDark
           ? {
+              ...touchTargetStyles.root,
               borderColor: "rgba(255,255,255,0.25)",
               color: colors.white,
               "&:hover": {
@@ -52,6 +63,7 @@ export const FormActions = ({
               },
             }
           : {
+              ...touchTargetStyles.root,
               borderColor: colors.border,
               color: colors.text,
               "&:hover": {
@@ -79,8 +91,10 @@ export const PrimaryButton = ({
   <Button
     onClick={onClick}
     leftSection={leftSection}
+    w={{ base: "100%", sm: "auto" }}
     styles={{
       root: {
+        ...touchTargetStyles.root,
         backgroundColor: colors.text,
         color: colors.white,
         "&:hover": {

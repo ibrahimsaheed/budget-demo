@@ -35,7 +35,8 @@ export const StatCard = ({ label, value, variant = "light" }: StatCardProps) => 
 const useStyles = createStyles((_, { variant }: { variant: "light" | "dark" }) => ({
   stat: {
     flex: 1,
-    minWidth: "12rem",
+    minWidth: 0,
+    width: "100%",
   },
   value: {
     fontSize: typography.statSize,

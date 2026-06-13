@@ -1,8 +1,13 @@
-import { Group, Stack, Text, Title } from "@mantine/core";
+import { Box, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { PageLayout } from "../../components/ui/page-layout";
 import { PageHeader } from "../../components/ui/page-header";
 import { StatCard } from "../../components/ui/stat-card";
-import { AppTable, DataTableCard } from "../../components/ui/data-table";
+import {
+  AppTable,
+  DataTableCard,
+  MobileRecordCard,
+  MobileRecordList,
+} from "../../components/ui/data-table";
 import { DemoEmptyActions } from "../../components/ui/demo-empty-actions";
 import { EmptyState } from "../../components/ui/empty-state";
 import { colors, typography } from "../../styles/design-tokens";
@@ -28,7 +33,7 @@ export const LandingPage = () => {
           title={welcomeTitle}
           subtitle="Overview of your budgets and recent activity"
         />
-        <DataTableCard>
+        <DataTableCard scrollable={false}>
           <EmptyState
             title="No budgets yet"
             message="Create your first budget or load sample data to explore the app."
@@ -69,7 +74,7 @@ export const LandingPage = () => {
         subtitle="Overview of your budgets and recent activity"
       />
 
-      <Group align="stretch" grow preventGrowOverflow={false} wrap="wrap">
+      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
         {quickOverview.map((item) => (
           <StatCard
             key={item.label}
@@ -78,7 +83,7 @@ export const LandingPage = () => {
             variant={item.variant}
           />
         ))}
-      </Group>
+      </SimpleGrid>
 
       <Stack gap="md">
         <Title
@@ -90,45 +95,82 @@ export const LandingPage = () => {
         >
           Recent transactions
         </Title>
-        <DataTableCard>
+        <DataTableCard scrollable={recentTransactions.length > 0}>
           {recentTransactions.length === 0 ? (
             <EmptyState
               title="No transactions yet"
               message="Add a transaction to see your recent activity here."
             />
           ) : (
-            <AppTable>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Name</th>
-                  <th>Amount</th>
-                  <th>Payment type</th>
-                </tr>
-              </thead>
-              <tbody>
+            <>
+              <MobileRecordList>
                 {recentTransactions.map((transaction) => (
-                  <tr key={transaction.id}>
-                    <td>
-                      {transaction.date
-                        ? new Date(transaction.date).toLocaleDateString()
-                        : "N/A"}
-                    </td>
-                    <td>{transaction.name}</td>
-                    <td>
-                      <Text fw={600} size="sm">
-                        {transaction.amount}
-                      </Text>
-                    </td>
-                    <td>
-                      <Text size="sm" c="dimmed">
-                        {getPaymentTypeName(transaction.paymentTypeId)}
-                      </Text>
-                    </td>
-                  </tr>
+                  <MobileRecordCard
+                    key={transaction.id}
+                    fields={[
+                      {
+                        label: "Date",
+                        value: transaction.date
+                          ? new Date(transaction.date).toLocaleDateString()
+                          : "N/A",
+                      },
+                      { label: "Name", value: transaction.name },
+                      {
+                        label: "Amount",
+                        value: (
+                          <Text fw={600} size="sm">
+                            {transaction.amount}
+                          </Text>
+                        ),
+                      },
+                      {
+                        label: "Payment type",
+                        value: (
+                          <Text size="sm" c="dimmed">
+                            {getPaymentTypeName(transaction.paymentTypeId)}
+                          </Text>
+                        ),
+                      },
+                    ]}
+                  />
                 ))}
-              </tbody>
-            </AppTable>
+              </MobileRecordList>
+
+              <Box visibleFrom="md">
+                <AppTable>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Name</th>
+                      <th>Amount</th>
+                      <th>Payment type</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentTransactions.map((transaction) => (
+                      <tr key={transaction.id}>
+                        <td>
+                          {transaction.date
+                            ? new Date(transaction.date).toLocaleDateString()
+                            : "N/A"}
+                        </td>
+                        <td>{transaction.name}</td>
+                        <td>
+                          <Text fw={600} size="sm">
+                            {transaction.amount}
+                          </Text>
+                        </td>
+                        <td>
+                          <Text size="sm" c="dimmed">
+                            {getPaymentTypeName(transaction.paymentTypeId)}
+                          </Text>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </AppTable>
+              </Box>
+            </>
           )}
         </DataTableCard>
       </Stack>
